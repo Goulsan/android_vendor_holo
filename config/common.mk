@@ -154,7 +154,7 @@ PRODUCT_PACKAGES += \
 # Custom CM packages
 PRODUCT_PACKAGES += \
     AudioFX \
-    HoloLauncher
+    HoloLauncher \
     CMFileManager \
     CMSettingsProvider \
     CMUpdater \
