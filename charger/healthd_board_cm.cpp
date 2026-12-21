@@ -44,6 +44,7 @@
 #define LOGW(x...) do { KLOG_WARNING("charger", x); } while (0)
 #define LOGI(x...) do { KLOG_INFO("charger", x); } while (0)
 #define LOGV(x...) do { KLOG_DEBUG("charger", x); } while (0)
+static const GRFont* log_font = nullptr;
 
 static const GRFont* gr_font = NULL;
 
@@ -90,14 +91,23 @@ static void draw_capacity(int capacity)
 
     struct frame *f = &anim.frames[0];
     int font_x, font_y;
+
     gr_font_size(get_font(), &font_x, &font_y);
     int w = gr_measure(get_font(), cap_str);
+
+    gr_font_size(log_font, &font_x, &font_y);
+    int w = gr_measure(log_font, cap_str);
+
     int h = gr_get_height(f->surface);
     int x = (gr_fb_width() - w) / 2;
     int y = (gr_fb_height() + h) / 2;
 
     gr_color(255, 255, 255, 255);
+
     gr_text(get_font(), x, y + font_y / 2, cap_str, 0);
+
+    gr_text(log_font, x, y + font_y / 2, cap_str, false);
+
 }
 
 #ifdef QCOM_HARDWARE
@@ -341,6 +351,14 @@ void healthd_board_mode_charger_draw_battery(
 {
     int start_frame = 0;
     int capacity = -1;
+
+
+
+    if (!font_inited) {
+        log_font = gr_sys_font();
+        font_inited = true;
+    }
+
 
     if (batt_prop && batt_prop->batteryLevel >= 0) {
         capacity = batt_prop->batteryLevel;
